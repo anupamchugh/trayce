@@ -5,3 +5,7 @@ DerivedData/
 *.xcodeproj/
 xcuserdata/
 .claude/
+
+# Beads ledger (local only)
+.beads/
+.beads.gate.lock
