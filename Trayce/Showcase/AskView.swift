@@ -9,14 +9,37 @@ struct AskView: View {
     @State private var turns: [(q: String, a: String)] = []
     @State private var session: LanguageModelSession?
     @State private var thinking = false
+    @State private var selectedTripID: String?
+    @State private var showingBookingChanges = false
+
+    private let bookingQuestion = "What changed in my booking?"
 
     private var availability: SystemLanguageModel.Availability { SystemLanguageModel.default.availability }
 
+    private var selectedTrip: Trip? {
+        store.trips.first { $0.id == selectedTripID } ?? store.nextTrip ?? store.trips.first
+    }
+
     var body: some View {
         List {
+            Section("Booking documents") {
+                if store.trips.count > 1 {
+                    Picker("Flight leg", selection: Binding(
+                        get: { selectedTrip?.id },
+                        set: { selectedTripID = $0 }
+                    )) {
+                        ForEach(store.trips) { trip in
+                            let booking = trip.current.booking
+                            Text("\(booking.flightLabel) · \(booking.origin) → \(booking.destination) · \(booking.departure.formatted(date: .abbreviated, time: .omitted))")
+                                .tag(Optional(trip.id))
+                        }
+                    }
+                }
+                Button(bookingQuestion, systemImage: "doc.on.doc", action: openBookingChanges)
+            }
             if availability != .available {
                 Section {
-                    Label("Apple Intelligence isn't available on this device (\(String(describing: availability))). The tools below still run in the Pack check and Trip tabs.",
+                    Label("Apple Intelligence is unavailable on this device. You can still compare booking documents here and check your pack in the Bag tab.",
                           systemImage: "exclamationmark.circle")
                         .font(.footnote)
                 }
@@ -43,6 +66,9 @@ struct AskView: View {
             .background(.bar)
         }
         .navigationTitle("Ask Trayce")
+        .navigationDestination(isPresented: $showingBookingChanges) {
+            if let selectedTrip { ChangesView(trip: selectedTrip) }
+        }
         .onAppear {
             guard availability == .available else { return }
             currentSession().prewarm()
@@ -62,14 +88,22 @@ struct AskView: View {
             instructions: """
                 You are Trayce, an airport companion. Use getTrip for anything about the traveller's flight \
                 and checkItemRule for whether an item may be carried. Never state a rule, time or number \
-                the tools didn't return. Answer in two or three short sentences.
+                the tools didn't return. getTrip describes saved documents only. For booking comparisons, \
+                direct the traveller to "What changed in my booking?" in Booking documents. For live \
+                status, direct them to the airline. Answer in two or three short sentences.
                 """)
         session = new
         return new
     }
 
     private func ask() {
-        let q = question.trimmingCharacters(in: .whitespaces)
+        let q = question.trimmingCharacters(in: .whitespacesAndNewlines)
+        let intent = q.lowercased().trimmingCharacters(in: .punctuationCharacters)
+        if intent == "what changed in my booking" || intent == "what changed" {
+            question = ""
+            openBookingChanges()
+            return
+        }
         guard !q.isEmpty, !thinking, availability == .available else { return }
         question = ""
         thinking = true
@@ -87,6 +121,15 @@ struct AskView: View {
             turns.append((q, answer))
             thinking = false
         }
+    }
+
+    private func openBookingChanges() {
+        guard let selectedTrip else {
+            turns.append((bookingQuestion, "Add a booking document in the Trip tab to get started."))
+            return
+        }
+        selectedTripID = selectedTrip.id
+        showingBookingChanges = true
     }
 
     private var tripSummary: String {
