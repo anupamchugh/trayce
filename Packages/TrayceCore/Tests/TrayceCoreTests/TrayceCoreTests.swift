@@ -209,6 +209,10 @@ private func doc(pnr: String = "X7K2LM", departs: String, issued: String?, recei
         #expect(rules.verdict(for: ItemObservation(kind: .cable)) == .stayInBag)
     }
 
+    @Test func aTrayListsEachKindOnceWithItsCount() {
+        #expect([ItemKind.laptop, .cable, .laptop, .tablet, .laptop].counted == "Laptop ×3, Cable, Tablet")
+    }
+
     @Test func rulesCarrySourceAndDate() {
         #expect(rules.asOf == "2026-10")
         #expect(rules.source.host() != nil)

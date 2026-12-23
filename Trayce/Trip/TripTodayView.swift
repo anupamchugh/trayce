@@ -38,6 +38,8 @@ struct TripTodayView: View {
             }
             .background(Color(.systemGroupedBackground))
             .navigationTitle("Trip today")
+            // A large title pushes the first document under the tab bar.
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Menu {
@@ -63,7 +65,7 @@ private struct FlightCard: View {
     private var b: Booking { trip.current.booking }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text("Flight \(b.flightLabel)").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
                 Spacer()

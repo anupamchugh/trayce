@@ -18,6 +18,18 @@ public enum ItemKind: String, Codable, Sendable, CaseIterable {
     }
 }
 
+extension Sequence where Element == ItemKind {
+    /// Each kind once, in the order it first appears, with a count when there is more than one: "Laptop ×2, Cable".
+    public var counted: String {
+        var kinds: [ItemKind] = [], counts: [ItemKind: Int] = [:]
+        for kind in self {
+            if counts[kind] == nil { kinds.append(kind) }
+            counts[kind, default: 0] += 1
+        }
+        return kinds.map { counts[$0]! > 1 ? "\($0.label) ×\(counts[$0]!)" : $0.label }.joined(separator: ", ")
+    }
+}
+
 /// What the camera and the label text said about one item.
 public struct ItemObservation: Hashable, Sendable {
     public var kind: ItemKind

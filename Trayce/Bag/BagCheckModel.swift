@@ -32,7 +32,7 @@ final class BagCheckModel {
     var trayLines: [String] {
         Dictionary(grouping: items.filter { tray(for: $0) != nil }, by: { tray(for: $0)! })
             .sorted { $0.key < $1.key }
-            .map { "Tray \($0.key): " + $0.value.map(\.observation.kind.label).joined(separator: ", ") }
+            .map { "Tray \($0.key): " + $0.value.map(\.observation.kind).counted }
     }
 
     var flags: [String] {
