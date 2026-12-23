@@ -12,16 +12,23 @@ enum SampleDocuments {
         let receivedAt: Date
     }
 
-    static func make() -> [Sample] {
+    /// The flight is always a few days ahead, because Trayce hides a trip once it has left.
+    static func make(today: Date = .now) -> [Sample] {
+        func day(_ days: Int) -> String {
+            let formatter = DateFormatter()
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.dateFormat = "dd MMM yyyy"
+            return formatter.string(from: today.addingTimeInterval(Double(days) * 86_400))
+        }
         let old = """
             E-TICKET / ITINERARY  (sample, not a real booking)
             Booking ID: SAMPLE-0001
             PNR: X7K2LM
             Passenger: Test Traveller
             Flight 6E 2134  BLR → DEL
-            Departure: 14 Nov 2026 18:15  Terminal T1
+            Departure: \(day(3)) 18:15  Terminal T1
             Seat 12C
-            Issued: 28 Oct 2026 10:05
+            Issued: \(day(-14)) 10:05
             """
         let new = """
             E-TICKET / ITINERARY  (sample, not a real booking)
@@ -29,9 +36,9 @@ enum SampleDocuments {
             PNR: X7K2LM
             Passenger: Test Traveller
             Flight 6E 2134  BLR → DEL
-            Departure: 16 Nov 2026 07:40  Terminal T1
+            Departure: \(day(5)) 07:40  Terminal T1
             Seat 12C   Gate 14
-            Issued: 02 Nov 2026 18:40
+            Issued: \(day(-1)) 18:40
             """
         let bcbp = "M1TRAVELLER/TEST      EX7K2LM BLRDEL6E 2134 320Y012C0041 100"
         return [

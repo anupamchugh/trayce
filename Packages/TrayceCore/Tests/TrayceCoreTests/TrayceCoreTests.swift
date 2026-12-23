@@ -233,3 +233,13 @@ private func doc(pnr: String = "X7K2LM", departs: String, issued: String?, recei
         #expect(cabinOverage(measuredCM: [23, 54, 38]) == [0, 0, 3])
     }
 }
+
+@Test func theWalkOpensWhereTheClockSays() {
+    let departure = Date(timeIntervalSince1970: 1_800_000_000)
+    func opening(_ minutesBefore: Double) -> AirportStop { .opening(at: departure.addingTimeInterval(-minutesBefore * 60), departure: departure) }
+    #expect(opening(600) == .home && opening(151) == .home)
+    #expect(opening(150) == .bagDrop && opening(46) == .bagDrop)
+    #expect(opening(45) == .security && opening(36) == .security)
+    #expect(opening(35) == .gate && opening(-10) == .gate)
+    #expect(AirportStop.security.deadline(for: departure) == nil)
+}

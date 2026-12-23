@@ -34,6 +34,7 @@ I changed a booking on MakeMyTrip. The PDF I'd been sent on WhatsApp still showe
 |---|---|
 | Read any booking | PDFKit `PDFPage.string`, Vision `RecognizeDocumentsRequest`, `DetectBarcodesRequest` |
 | Fill a typed booking | A pattern reader first; for layouts it can't read, Foundation Models `@Generable`. Each model field (PNR, flight, airports in order, date and time, issue date) must appear in the text, or the answer is rejected |
+| Airport walk | One screen per stop, from home to the gate, with the one thing to do there. Times are a rule of thumb from your ticket, never a promise about the line |
 | Newest copy wins | `TrayceCore.SupersedeResolver` (pure Swift, unit-tested) |
 | Boarding pass data | IATA BCBP parser (`TrayceCore.BCBPParser`) |
 | Pack check | Vision `GenerateForegroundInstanceMaskRequest` cut-outs, Foundation Models image `Attachment`, `RecognizeTextRequest` for mAh/Wh/ml, `ClassifyImageRequest` fallback |

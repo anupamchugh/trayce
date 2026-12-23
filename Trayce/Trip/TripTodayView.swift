@@ -13,6 +13,10 @@ struct TripTodayView: View {
                 VStack(spacing: 16) {
                     if let trip = store.nextTrip {
                         FlightCard(trip: trip)
+                        NavigationLink { AirportWalkView(trip: trip) } label: {
+                            Label("Walk me through the airport", systemImage: "figure.walk").frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent).controlSize(.large)
                         TimelineCard(trip: trip, trayCount: bag.trayCount)
                         SourcesCard(trip: trip)
                     } else {
@@ -127,9 +131,9 @@ private struct TimelineCard: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            row("Leave home", departure.addingTimeInterval(-150 * 60))
+            row("Leave home", AirportStop.home.deadline(for: departure)!)
             Divider()
-            row("Bag drop closes", departure.addingTimeInterval(-45 * 60))
+            row("Bag drop closes", AirportStop.bagDrop.deadline(for: departure)!)
             Divider()
             NavigationLink { TrayPlanView() } label: {
                 HStack {

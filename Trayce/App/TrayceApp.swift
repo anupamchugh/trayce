@@ -39,7 +39,7 @@ struct RootView: View {
     @State private var demoScreen: DemoScreen?
 
     enum DemoScreen: String, Identifiable {
-        case changes, boarding, tray, plane, markup, ask, size, traffic
+        case changes, boarding, tray, plane, markup, ask, size, traffic, walk
         var id: String { rawValue }
     }
 
@@ -54,11 +54,13 @@ struct RootView: View {
         case .ask: AskView()
         case .size: BagMeasureView()
         case .traffic: TrafficView()
+        case .walk: if let trip = store.nextTrip { AirportWalkView(trip: trip, start: AirportStop(rawValue: UserDefaults.standard.integer(forKey: "demoStop"))) }
         }
     }
 
     /// Launch arguments for screenshots and UI checks:
     /// `-demoSample` loads the sample trip, `-demoBag` runs the sample pack check, `-demoTab N` picks a tab.
+    /// `-demoScreen walk -demoStop 0...3` opens one stop of the airport walk.
     private func runDemoArguments() async {
         let args = ProcessInfo.processInfo.arguments
         if let i = args.firstIndex(of: "-demoTab"), i + 1 < args.count, let n = Int(args[i + 1]) { tab = n }

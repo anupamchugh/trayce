@@ -13,7 +13,7 @@ Trayce is an iPhone app (iOS 27, MVP demo) that collects booking PDFs and screen
 
 - Core tests on the Mac, no simulator: `swift test --package-path Packages/TrayceCore`. Passing is Swift Testing's `Test run with N tests ... passed` line; quote N.
 - App build: `xcodegen generate`, then `xcodebuild -project Trayce.xcodeproj -scheme Trayce -destination 'generic/platform=iOS Simulator' build`; passing is `** BUILD SUCCEEDED **`. The app has no test target. (unverified on 10 Nov 2026)
-- Simulator runs lease a device through Simlock (`simlock instructions`). Launch arguments `-demoSample`, `-demoBag`, `-demoTab 0|1|2`, `-demoScreen <name>` and `-demoAsk` load the synthetic trip and screens. The simulator cannot run the camera, boarding-barcode reading, LiDAR or Vision's neural models (pack check falls back to a contour split); say what still needs an iPhone.
+- Simulator runs lease a device through Simlock (`simlock instructions`). Launch arguments `-demoSample`, `-demoBag`, `-demoTab 0|1|2`, `-demoScreen <name>`, `-demoStop 0...3` (with `-demoScreen walk`) and `-demoAsk` load the synthetic trip and screens. The simulator cannot run the camera, boarding-barcode reading, LiDAR or Vision's neural models (pack check falls back to a contour split); say what still needs an iPhone.
 
 ## Product rules
 
